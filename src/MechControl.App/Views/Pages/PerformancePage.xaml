@@ -1,0 +1,257 @@
+<UserControl x:Class="MechControl.App.Views.Pages.PerformancePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20,6,16,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧自定义档位列表 -->
+        <Border Style="{StaticResource SurfaceCard}" Padding="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="性能档位列表" Style="{StaticResource SectionTitle}" Margin="2,0,0,10"/>
+                <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,10,0,0">
+                    <Button Content="新建/复制" Style="{StaticResource SecondaryButton}" Margin="0,0,3,3" Padding="8,6" Click="NewProfile_Click"/>
+                    <Button Content="删除" Style="{StaticResource DangerButton}" Margin="3,0,0,3" Padding="8,6" Click="DeleteProfile_Click"/>
+                    <Button Content="设为插电默认" Style="{StaticResource SecondaryButton}" Margin="0,3,3,0" Padding="6,6" FontSize="11" Click="SetAcDefault_Click"/>
+                    <Button Content="设为电池默认" Style="{StaticResource SecondaryButton}" Margin="3,3,0,0" Padding="6,6" FontSize="11" Click="SetDcDefault_Click"/>
+                </UniformGrid>
+                <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4,3">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Margin="0,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource TagSuccessBgBrush}" BorderBrush="{DynamicResource TagSuccessBorderBrush}" BorderThickness="1"
+                                            CornerRadius="4" Padding="5,0.5" VerticalAlignment="Center">
+                                        <Border.Visibility>
+                                            <MultiBinding Converter="{StaticResource EqualToVisibilityConverter}">
+                                                <Binding Path="Id"/>
+                                                <Binding Path="DataContext.ActiveProfileId" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
+                                            </MultiBinding>
+                                        </Border.Visibility>
+                                        <TextBlock Text="当前" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TagSuccessFgBrush}"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Style="{StaticResource MonoValue}" FontSize="10"
+                                           Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0">
+                                    <Run Text="CPU "/><Run Text="{Binding SplW}"/><Run Text="/"/><Run Text="{Binding SpptW}"/><Run Text="/"/><Run Text="{Binding FpptW}"/><Run Text="W · "/><Run Text="{Binding TccTargetC}"/><Run Text="°C"/>
+                                    <LineBreak/>
+                                    <Run Text="GPU "/><Run Text="{Binding TotalGpuTgpW, Mode=OneWay}"/><Run Text="W · "/><Run Text="{Binding TargetTempC}"/><Run Text="°C"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- 右侧调参面板 -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel DataContext="{Binding SelectedProfile}" Margin="0,0,10,8">
+                <Grid Margin="0,0,0,14">
+                    <TextBlock Text="性能与功耗调度" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                    <Button Content="保存并立即应用" Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Click="ApplySelected_Click"/>
+                </Grid>
+
+                <!-- 基本信息（仅保留档位名称） -->
+                <Border Style="{StaticResource FluentCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="档位名称" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 风扇与显卡联动配置 -->
+                <Border Style="{StaticResource FluentCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="风扇与显示联动" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="风扇模式" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding DataContext.FanModeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          SelectedValue="{Binding FanControlMode, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="风扇曲线" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding DataContext.FanCurves, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Name" SelectedValuePath="Id"
+                                          SelectedValue="{Binding FanCurveId, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Text="显卡策略" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding DataContext.OptimusModeOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          SelectedValue="{Binding OptimusMode, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="内置屏刷新率" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding DataContext.RefreshRateOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          SelectedValue="{Binding InternalRefreshRateHz, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 续航外设联动：内屏亮度与键盘背光 -->
+                        <Border Style="{StaticResource SubtleSubCard}" Margin="0,12,0,0" Padding="12,9">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <CheckBox Content="联动调整内置屏亮度（离开此档自动恢复原亮度）"
+                                              IsChecked="{Binding OverrideScreenBrightness, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ScreenBrightnessDisplay}" Style="{StaticResource MonoValue}"
+                                               Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Slider Minimum="5" Maximum="100" Value="{Binding EffectiveScreenBrightnessSlider, Mode=TwoWay}"
+                                        IsEnabled="{Binding OverrideScreenBrightness}" Margin="0,0,0,8"/>
+                                <CheckBox Content="进入此档位时自动关闭键盘背光（离开此档自动恢复）"
+                                          IsChecked="{Binding DisableKeyboardBacklight, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- CPU 功耗与温控 -->
+                <Border Style="{StaticResource FluentCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU 功耗墙与温控" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="SPL / PL1 长时功耗 (15–145 W)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding SplW, StringFormat={}{0} W}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="15" Maximum="145" Value="{Binding SplW}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="SPPT / PL2 短时功耗 (15–145 W)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding SpptW, StringFormat={}{0} W}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="15" Maximum="145" Value="{Binding SpptW}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="FPPT / PL4 峰值功耗 (15–174 W)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding FpptW, StringFormat={}{0} W}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="15" Maximum="174" Value="{Binding FpptW}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="温度墙 (70–97 °C)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding TccTargetC, StringFormat={}{0} °C}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentOrangeBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="70" Maximum="97" Value="{Binding TccTargetC}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- CPU 电源调度 -->
+                <Border Style="{StaticResource FluentCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="CPU 调度" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="睿频模式 (0=禁用, 1=启用, 2=激进, 3=高效, 4=高效激进)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding BoostMode}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="4" Value="{Binding BoostMode}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="最大频率限制 (0=不限)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding MaxCpuFreqMHz, StringFormat={}{0} MHz}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="5400" TickFrequency="100" Value="{Binding MaxCpuFreqMHz}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="最小活跃核心百分比 (5–100%)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding MinCoresPercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="5" Maximum="100" Value="{Binding MinCoresPercent}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="最大活跃核心百分比 (10–100%，限制唤醒核数休眠闲置 CCD)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding MaxCoresPercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="10" Maximum="100" Value="{Binding MaxCoresPercent}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="最大处理器状态 (30–100%)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding MaxProcessorStatePercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="30" Maximum="100" Value="{Binding MaxProcessorStatePercent}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="能效偏好 (0=性能 ~ 100=省电)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding EppPercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding EppPercent}" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="PCIe 链路节能 (ASPM)" Style="{StaticResource LabelMuted}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding DataContext.PcieAspmOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding PcieAspmLevel, Mode=TwoWay}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- GPU TGP 与超频 -->
+                <Border Style="{StaticResource FluentCard}">
+                    <StackPanel>
+                        <TextBlock Text="GPU 功耗与温控（最高 140W）" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <CheckBox Content="启用 Configurable TGP" IsChecked="{Binding ConfigurableTgpEnable}" Margin="0,0,24,0"/>
+                            <CheckBox Content="启用 Dynamic Boost" IsChecked="{Binding DynamicBoostEnable}"/>
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="Configurable TGP 目标 (65–115 W)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding ConfigurableTgpW, StringFormat={}{0} W}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="65" Maximum="115" Value="{Binding ConfigurableTgpW}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="Dynamic Boost 动态增压 (0–25 W)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding DynamicBoostW, StringFormat={}{0} W}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="25" Value="{Binding DynamicBoostW}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="目标温度墙 (75–87 °C)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding TargetTempC, StringFormat={}{0} °C}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentOrangeBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="75" Maximum="87" Value="{Binding TargetTempC}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="核心频率偏移 (-200 ~ +250 MHz)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding CoreClockOffsetMHz, StringFormat={}{0} MHz}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="-200" Maximum="250" Value="{Binding CoreClockOffsetMHz}" Margin="0,0,0,9"/>
+
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="显存频率偏移 (-1000 ~ +1000 MHz)" Style="{StaticResource LabelMuted}"/>
+                            <TextBlock Text="{Binding MemClockOffsetMHz, StringFormat={}{0} MHz}" Style="{StaticResource MonoValue}" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="-1000" Maximum="1000" Value="{Binding MemClockOffsetMHz}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

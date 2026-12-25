@@ -1,0 +1,140 @@
+<UserControl x:Class="MechControl.App.Views.Pages.HudPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,6,18,16">
+            <!-- 顶栏标题 + 快捷键徽标 + 锁定拖拽 + 总开关 -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="性能 HUD" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="全透明置顶浮窗 · 支持鼠标穿透、自由拖拽与无边框游戏覆盖"
+                               Style="{StaticResource LabelMuted}" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource TagInfoBgBrush}" BorderBrush="{DynamicResource TagInfoBorderBrush}" BorderThickness="1" CornerRadius="4"
+                            Padding="10,4.5" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="快捷键 Alt + F12" Style="{StaticResource MonoValue}" FontSize="11"
+                                   Foreground="{DynamicResource TagInfoFgBrush}"/>
+                    </Border>
+                    <Button x:Name="LockButton" Content="{Binding HudLockButtonText}"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="12,6" Margin="0,0,8,0" Click="ToggleLock_Click"/>
+                    <ToggleButton x:Name="HudPowerToggle" Style="{StaticResource PillToggleButton}"
+                                  Padding="14,6" FontSize="12"
+                                  Content="{Binding HudToggleButtonText}"
+                                  IsChecked="{Binding HudConfig.Enabled, Mode=TwoWay}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 双栏配置：左 布局与外观 / 右 监控指标开关 -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左栏：布局、停靠与透明度 -->
+                <Border Style="{StaticResource FluentCard}">
+                    <StackPanel>
+                        <TextBlock Text="布局与位置" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+                        <Border Style="{StaticResource SegmentedContainer}" HorizontalAlignment="Left" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RadioVertical" Content="经典竖排（类小飞机）"
+                                             GroupName="HudLayout" Style="{StaticResource SegmentRadioButton}"
+                                             Checked="LayoutRadio_Checked"/>
+                                <RadioButton x:Name="RadioHorizontal" Content="紧凑横排（单行条）"
+                                             GroupName="HudLayout" Style="{StaticResource SegmentRadioButton}"
+                                             Checked="LayoutRadio_Checked"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="快速停靠至屏幕角落" Style="{StaticResource LabelMuted}" Margin="0,0,0,6"/>
+                        <UniformGrid Columns="4" Margin="0,0,0,14">
+                            <Button Content="左上角" Tag="TopLeft" Style="{StaticResource SecondaryButton}" Margin="0,0,4,0" Padding="8,6" Click="SnapCorner_Click"/>
+                            <Button Content="右上角" Tag="TopRight" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="8,6" Click="SnapCorner_Click"/>
+                            <Button Content="左下角" Tag="BottomLeft" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="8,6" Click="SnapCorner_Click"/>
+                            <Button Content="右下角" Tag="BottomRight" Style="{StaticResource SecondaryButton}" Margin="4,0,0,0" Padding="8,6" Click="SnapCorner_Click"/>
+                        </UniformGrid>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="字体大小" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding HudConfig.FontSize, StringFormat={}{0} px}" Style="{StaticResource MonoValue}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="10" Maximum="20" Value="{Binding HudConfig.FontSize, Mode=TwoWay}" Margin="0,0,0,12"/>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="背景不透明度（0% = 全透明）" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding HudConfig.BackgroundOpacityPercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="80" Value="{Binding HudConfig.BackgroundOpacityPercent, Mode=TwoWay}" Margin="0,0,0,12"/>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="文字不透明度" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding HudConfig.TextOpacityPercent, StringFormat={}{0}%}" Style="{StaticResource MonoValue}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="40" Maximum="100" Value="{Binding HudConfig.TextOpacityPercent, Mode=TwoWay}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 右栏：监控指标开关 -->
+                <Border Grid.Column="2" Style="{StaticResource FluentCard}">
+                    <StackPanel>
+                        <TextBlock Text="显示指标" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <CheckBox Content="GPU 温度 / 占用 / 功耗 / 频率" IsChecked="{Binding HudConfig.ShowGpu, Mode=TwoWay}" Margin="0,0,0,10"/>
+                        <CheckBox Content="GPU 显存占用与显存频率" IsChecked="{Binding HudConfig.ShowGpuVram, Mode=TwoWay}" Margin="0,0,0,10"/>
+                        <CheckBox Content="CPU 温度 / 占用 / 功耗 / 频率" IsChecked="{Binding HudConfig.ShowCpu, Mode=TwoWay}" Margin="0,0,0,10"/>
+                        <CheckBox Content="物理内存已用 / 总量 / 占比" IsChecked="{Binding HudConfig.ShowRam, Mode=TwoWay}" Margin="0,0,0,10"/>
+                        <CheckBox Content="CPU / GPU 双风扇转速（RPM）" IsChecked="{Binding HudConfig.ShowFans, Mode=TwoWay}" Margin="0,0,0,10"/>
+                        <CheckBox Content="实时网络下行 / 上行速率" IsChecked="{Binding HudConfig.ShowNetwork, Mode=TwoWay}" Margin="0,0,0,12"/>
+
+                        <Border Style="{StaticResource SubtleSubCard}">
+                            <TextBlock Text="提示：默认 0% 全透明且开启鼠标穿透，不会遮挡点击；解锁拖拽后可直接拖动到任意屏幕位置，重新锁定即可。"
+                                       FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="17"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 实时数据效果预览（模拟暗色游戏画面背景，数值显式浅色确保浅色主题下依然清晰） -->
+            <Border Style="{StaticResource SurfaceCard}" Padding="16,13">
+                <StackPanel>
+                    <TextBlock Text="实时显示预览（模拟暗色游戏画面叠加）" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                    <Border Background="#0E1218" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="GPU" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#FB923C" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudGpuLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="MEM" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#F59E0B" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudVramLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="CPU" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#38BDF8" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudCpuLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="RAM" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#A78BFA" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudRamLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="FAN" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#34D399" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudFanLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                <TextBlock Text="NET" FontFamily="{StaticResource MonoFont}" FontWeight="Bold" Foreground="#22D3EE" Width="40" FontSize="13"/>
+                                <TextBlock Text="{Binding HudNetLine}" FontFamily="{StaticResource MonoFont}" Foreground="#F8FAFC" FontSize="13"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

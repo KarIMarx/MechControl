@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>MechControl.App</AssemblyName>
+    <ApplicationIcon>Assets\mechcontrol.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\mechcontrol.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MechControl.Core\MechControl.Core.csproj" />
+    <ProjectReference Include="..\MechControl.Hardware\MechControl.Hardware.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,166 @@
+<UserControl x:Class="MechControl.App.Views.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:MechControl.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,6,18,16">
+            <TextBlock Text="实时监控仪表盘" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Ryzen 9 8940HX · RTX 5070 Ti Laptop GPU"
+                       Style="{StaticResource LabelMuted}" Margin="0,3,0,12"/>
+
+            <!-- 4 张 KPI 卡片 -->
+            <UniformGrid Columns="4" Margin="0,0,0,11">
+                <Border Style="{StaticResource FluentCard}" Padding="14,12" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="CPU · 8940HX" Style="{StaticResource LabelMuted}"/>
+                        <TextBlock Text="{Binding CpuTempText}" Style="{StaticResource MonoValue}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                        <TextBlock Text="{Binding CpuUsageAndPowerText}" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding CpuFreqText, StringFormat=峰值频率 {0}}" Style="{StaticResource MonoValue}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FluentCard}" Padding="14,12" Margin="3,0,3,0">
+                    <StackPanel>
+                        <TextBlock Text="GPU · RTX 5070 Ti" Style="{StaticResource LabelMuted}"/>
+                        <TextBlock Text="{Binding GpuTempText}" Style="{StaticResource MonoValue}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource AccentOrangeBrush}" Margin="0,4,0,2"/>
+                        <TextBlock Text="{Binding GpuPowerText, StringFormat=功耗 {0}}" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding GpuClocksText}" Style="{StaticResource MonoValue}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FluentCard}" Padding="14,12" Margin="3,0,3,0">
+                    <StackPanel>
+                        <TextBlock Text="双风扇散热" Style="{StaticResource LabelMuted}"/>
+                        <TextBlock Text="{Binding CpuFanText}" Style="{StaticResource MonoValue}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentPrimaryTextBrush}" Margin="0,7,0,4"/>
+                        <TextBlock Text="{Binding GpuFanText, StringFormat=GPU 风扇 {0}}" Style="{StaticResource MonoValue}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding Snapshot.EcVersion, StringFormat=EC 版本 {0}}" Style="{StaticResource MonoValue}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FluentCard}" Padding="14,12" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="电池与供电" Style="{StaticResource LabelMuted}"/>
+                        <TextBlock Text="{Binding BatteryText}" Style="{StaticResource MonoValue}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" Margin="0,5,0,3"/>
+                        <TextBlock Text="{Binding PowerBadgeText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="正常充满" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- 双折线图（Ant Design 语义配色） -->
+            <Grid Margin="0,0,0,11">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <controls:LiveSparklineChart x:Name="TempChart" Title="温度趋势（60 秒）" Unit="°C" MaxValue="105"
+                                             UseDynamicRange="True" MinRangeSpan="20" DecimalPlaces="1"
+                                             SeriesALabel="CPU" SeriesBLabel="GPU"
+                                             SeriesAColor="#1677FF" SeriesBColor="#FA541C" Height="168"/>
+                <controls:LiveSparklineChart x:Name="PowerFanChart" Grid.Column="2" Title="GPU 功耗与占用（60 秒）" Unit="" MaxValue="150"
+                                             SeriesALabel="功耗W" SeriesBLabel="占用%"
+                                             SeriesAColor="#722ED1" SeriesBColor="#13C2C2" Height="168"/>
+            </Grid>
+
+            <!-- 4 列等宽性能档位快切（拉伸撑满 + 显式双列布局，彻底杜绝遮挡/裁切） -->
+            <Border Style="{StaticResource SurfaceCard}" Padding="14,11" Margin="0,0,0,11">
+                <StackPanel>
+                    <TextBlock Text="当前性能档位快切" Style="{StaticResource SectionTitle}" Margin="2,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Profiles}" Margin="-4,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="4,3" Padding="12,9" MinHeight="62"
+                                        Click="QuickProfile_Click" Tag="{Binding Id}"
+                                        Style="{StaticResource ProfileCardButton}">
+                                    <Button.ToolTip>
+                                        <TextBlock>
+                                            <Run Text="{Binding Name}"/><LineBreak/>
+                                            <Run Text="CPU "/><Run Text="{Binding SplW}"/><Run Text="/"/><Run Text="{Binding SpptW}"/><Run Text="/"/><Run Text="{Binding FpptW}"/><Run Text="W · GPU "/><Run Text="{Binding TotalGpuTgpW, Mode=OneWay}"/><Run Text="W"/>
+                                        </TextBlock>
+                                    </Button.ToolTip>
+                                    <Button.Background>
+                                        <MultiBinding Converter="{StaticResource ActiveBgConverter}">
+                                            <Binding Path="Id"/>
+                                            <Binding Path="DataContext.ActiveProfileId" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                        </MultiBinding>
+                                    </Button.Background>
+                                    <Button.BorderBrush>
+                                        <MultiBinding Converter="{StaticResource ActiveBorderConverter}">
+                                            <Binding Path="Id"/>
+                                            <Binding Path="DataContext.ActiveProfileId" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                        </MultiBinding>
+                                    </Button.BorderBrush>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       Margin="0,0,8,0" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <Border Grid.Column="1"
+                                                    Background="{DynamicResource TagSuccessBgBrush}"
+                                                    BorderBrush="{DynamicResource TagSuccessBorderBrush}"
+                                                    BorderThickness="1" CornerRadius="4" Padding="6,1.5"
+                                                    VerticalAlignment="Center">
+                                                <Border.Visibility>
+                                                    <MultiBinding Converter="{StaticResource EqualToVisibilityConverter}">
+                                                        <Binding Path="Id"/>
+                                                        <Binding Path="DataContext.ActiveProfileId" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                                    </MultiBinding>
+                                                </Border.Visibility>
+                                                <TextBlock Text="生效中" FontSize="9.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TagSuccessFgBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,5,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Style="{StaticResource MonoValue}" FontSize="10"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <Run Text="CPU "/><Run Text="{Binding SplW}"/><Run Text="/"/><Run Text="{Binding SpptW}"/><Run Text="/"/><Run Text="{Binding FpptW}"/><Run Text="W"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource MonoValue}" FontSize="10"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Margin="6,0,0,0">
+                                                <Run Text="GPU "/><Run Text="{Binding TotalGpuTgpW, Mode=OneWay}"/><Run Text="W"/>
+                                            </TextBlock>
+                                        </Grid>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- 活跃独显进程简表 -->
+            <Border Style="{StaticResource SurfaceCard}" Padding="14,11">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock Text="活跃独显进程" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{Binding ActiveGpuProcessCountText}" Style="{StaticResource LabelMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding ActiveGpuProcesses}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" HeadersVisibility="Column"
+                              MaxHeight="185" HorizontalScrollBarVisibility="Disabled">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="75"/>
+                            <DataGridTextColumn Header="进程名" Binding="{Binding ProcessName}" Width="180"/>
+                            <DataGridTextColumn Header="显存" Binding="{Binding MemoryDisplay}" Width="100"/>
+                            <DataGridTextColumn Header="路径" Binding="{Binding ExecutablePath}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,325 @@
+<UserControl x:Class="MechControl.App.Views.Pages.KeyboardLightingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:MechControl.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,6,18,16">
+            <!-- 标题行 + 硬件状态胶囊 + 总开关 -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="键盘光效" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="内置键盘为单区 3 通道硬件 PWM（60 FPS · 200 级灰阶），支持 18 种光效与声光 / 画面联动"
+                               Style="{StaticResource LabelMuted}" FontSize="11" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource TagInfoBgBrush}" BorderBrush="{DynamicResource TagInfoBorderBrush}" BorderThickness="1" CornerRadius="4"
+                            Padding="10,4" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding KeyboardHardwareStatusText}" FontSize="11.5"
+                                   Foreground="{DynamicResource TagInfoFgBrush}" VerticalAlignment="Center"/>
+                    </Border>
+                    <ToggleButton x:Name="PowerToggle" Style="{StaticResource PillToggleButton}"
+                                  Padding="14,6" FontSize="12"
+                                  Content="{Binding KeyboardPowerToggleText}"
+                                  IsChecked="{Binding IsKeyboardBacklightOn, Mode=OneWay}"
+                                  Click="PowerToggle_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 实时键盘背光预览卡 -->
+            <Border Style="{StaticResource SurfaceCard}" Padding="14,12" Margin="0,0,0,11">
+                <StackPanel>
+                    <controls:KeyboardPreviewControl Height="156"
+                                                     PreviewColor="{Binding PreviewColor}"
+                                                     IsBacklightOn="{Binding IsKeyboardBacklightOn}"
+                                                     EffectLabel="{Binding ActiveKeyboardEffectName}"/>
+                    <Grid Margin="2,10,2,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="LiveColorDot" Width="13" Height="13" CornerRadius="4"
+                                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,8,0"
+                                    VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding PreviewHexText}" Style="{StaticResource MonoValue}"
+                                       FontSize="12.5" FontWeight="SemiBold" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding PreviewRgbText}" Style="{StaticResource MonoValue}"
+                                       FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ActiveKeyboardEffectName, StringFormat=当前光效：{0}}"
+                                   FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 18 种光效模式卡片（3 × 6） -->
+            <Border Style="{StaticResource SurfaceCard}" Padding="11,9" Margin="0,0,0,11">
+                <StackPanel>
+                    <TextBlock Text="光效模式（含 WLED / OpenRGB 开源风格算法与实时联动）" Style="{StaticResource SectionTitle}" Margin="4,0,0,7"/>
+                    <UniformGrid Columns="6">
+                        <Button x:Name="BtnStatic" Tag="Static" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="静态纯色" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="静态纯色" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="恒定单色背光" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnBreathing" Tag="Breathing" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="柔光呼吸" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="柔光呼吸" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="正弦缓动明暗" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnSpectrum" Tag="SpectrumCycle" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="霓虹光谱" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="霓虹光谱" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="全色相平滑流转" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnAurora" Tag="DualColorAurora" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="极光双色" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="极光双色" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="主辅色渐变波动" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnThermal" Tag="ThermalSync" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="温控变色" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="温控变色" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="随核心温度变色" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnProfile" Tag="ProfileSync" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="档位联动" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="档位联动" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="匹配当前性能档" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnHeartbeat" Tag="HeartbeatPulse" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="脉冲心跳" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="脉冲心跳" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="双峰节律脉冲" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnCyber" Tag="CyberShimmer" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="赛博星闪" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="赛博星闪" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="微电光高频星耀" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnNetwork" Tag="NetworkPulse" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="流量律动" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="流量律动" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="随网速吞吐呼吸" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnFire" Tag="WledFire" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="壁炉火焰" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="壁炉火焰" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="WLED 热力学摇曳" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnPacifica" Tag="FastLedPacifica" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="海洋潮汐" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="海洋潮汐" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="FastLED 四波叠加" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnLava" Tag="WledLava" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="熔岩脉动" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="熔岩脉动" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="炽红岩浆慢涌" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnStorm" Tag="StormLightning" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="雷暴闪电" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="雷暴闪电" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="夜空电弧双连闪" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnSynthwave" Tag="SynthwaveSunset" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="赛博落日" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="赛博落日" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="品红橙紫青渐变" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnPlasma" Tag="OpenRgbPlasma" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="等离子体" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="等离子体" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="OpenRGB 三角干涉" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnAudio" Tag="AudioReactive" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="音频律动" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="音频律动" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="WASAPI 实时声光" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnAmbient" Tag="ScreenAmbient" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="屏幕环境光" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="屏幕环境光" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="桌面主色调同步" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnOff" Tag="Off" Style="{StaticResource SecondaryButton}"
+                                Margin="2.5" Padding="8,7.5" HorizontalContentAlignment="Left" AutomationProperties.Name="关闭背光" Click="EffectCard_Click">
+                            <StackPanel>
+                                <TextBlock Text="关闭背光" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="熄灭键盘灯效" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1.5,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 双栏参数调节 -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1.25*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左栏：亮度、速度、电池节能 -->
+                <Border Style="{StaticResource FluentCard}">
+                    <StackPanel>
+                        <TextBlock Text="亮度与节奏" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="背光亮度" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding KeyboardConfig.BrightnessPercent, StringFormat={}{0}%}"
+                                       Style="{StaticResource MonoValue}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding KeyboardConfig.BrightnessPercent, Mode=TwoWay}" Margin="0,0,0,14"/>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="动画速度" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding KeyboardConfig.Speed, StringFormat={}{0} 档}"
+                                       Style="{StaticResource MonoValue}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider Minimum="1" Maximum="10" Value="{Binding KeyboardConfig.Speed, Mode=TwoWay}" Margin="0,0,0,14"/>
+
+                        <Border Style="{StaticResource SubtleSubCard}">
+                            <StackPanel>
+                                <CheckBox Content="电池模式自动调暗" IsChecked="{Binding KeyboardConfig.DimOnBattery, Mode=TwoWay}" Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock Text="电池亮度上限" Style="{StaticResource LabelMuted}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding KeyboardConfig.BatteryBrightnessPercent, StringFormat={}{0}%}"
+                                               Style="{StaticResource MonoValue}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="100" Value="{Binding KeyboardConfig.BatteryBrightnessPercent, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 右栏：主/辅色调色盘与 RGB 微调 -->
+                <Border Grid.Column="2" Style="{StaticResource FluentCard}">
+                    <StackPanel VerticalAlignment="Top">
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="自定义配色" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource SegmentedContainer}" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="EditPrimaryRadio" Content="编辑主色" GroupName="KbColorSlot"
+                                                 Style="{StaticResource SegmentRadioButton}" IsChecked="True"
+                                                 Checked="ColorSlot_Checked"/>
+                                    <RadioButton x:Name="EditSecondaryRadio" Content="编辑辅色" GroupName="KbColorSlot"
+                                                 Style="{StaticResource SegmentRadioButton}" Checked="ColorSlot_Checked"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- 6 套一键双色主题调色板 -->
+                        <UniformGrid Columns="6" Margin="0,0,0,10">
+                            <Button Content="极光青紫" Tag="#38BDF8|#A855F7" Style="{StaticResource SecondaryButton}" Margin="0,0,2,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                            <Button Content="赛博霓虹" Tag="#06B6D4|#EC4899" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                            <Button Content="烈焰余烬" Tag="#F97316|#EF4444" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                            <Button Content="深海潮汐" Tag="#0284C7|#22D3EE" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                            <Button Content="黑客矩阵" Tag="#10B981|#84CC16" Style="{StaticResource SecondaryButton}" Margin="2,0,2,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                            <Button Content="落日余晖" Tag="#EC4899|#F59E0B" Style="{StaticResource SecondaryButton}" Margin="2,0,0,0" Padding="4,4.5" FontSize="10.5" Click="Palette_Click"/>
+                        </UniformGrid>
+
+                        <!-- 8 颗预设色块 -->
+                        <UniformGrid Columns="8" Margin="0,0,0,12">
+                            <Button Tag="#38BDF8" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="冰青 #38BDF8" Style="{StaticResource ColorSwatchButton}" Background="#38BDF8" BorderBrush="#7DD3FC"/>
+                            <Button Tag="#1677FF" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="拂晓蓝 #1677FF" Style="{StaticResource ColorSwatchButton}" Background="#1677FF" BorderBrush="#69B1FF"/>
+                            <Button Tag="#52C41A" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="极光绿 #52C41A" Style="{StaticResource ColorSwatchButton}" Background="#52C41A" BorderBrush="#95DE64"/>
+                            <Button Tag="#FA541C" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="火山橙 #FA541C" Style="{StaticResource ColorSwatchButton}" Background="#FA541C" BorderBrush="#FF9C6E"/>
+                            <Button Tag="#722ED1" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="酱紫 #722ED1" Style="{StaticResource ColorSwatchButton}" Background="#722ED1" BorderBrush="#B37FEB"/>
+                            <Button Tag="#EB2F96" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="法式洋红 #EB2F96" Style="{StaticResource ColorSwatchButton}" Background="#EB2F96" BorderBrush="#FF85C0"/>
+                            <Button Tag="#F5222D" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="薄暮红 #F5222D" Style="{StaticResource ColorSwatchButton}" Background="#F5222D" BorderBrush="#FF7875"/>
+                            <Button Tag="#F8FAFC" Height="28" Margin="2,0" Click="Swatch_Click" ToolTip="暖白 #F8FAFC" Style="{StaticResource ColorSwatchButton}" Background="#F8FAFC" BorderBrush="#CBD5E1"/>
+                        </UniformGrid>
+
+                        <!-- RGB 精细滑块 -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="38"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="R" Style="{StaticResource MonoValue}" Foreground="#F87171" VerticalAlignment="Center"/>
+                            <Slider x:Name="SliderR" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="RgbSlider_ValueChanged"/>
+                            <TextBlock x:Name="TextR" Grid.Column="2" Style="{StaticResource MonoValue}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="38"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="G" Style="{StaticResource MonoValue}" Foreground="#34D399" VerticalAlignment="Center"/>
+                            <Slider x:Name="SliderG" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="RgbSlider_ValueChanged"/>
+                            <TextBlock x:Name="TextG" Grid.Column="2" Style="{StaticResource MonoValue}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="38"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="B" Style="{StaticResource MonoValue}" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            <Slider x:Name="SliderB" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="RgbSlider_ValueChanged"/>
+                            <TextBlock x:Name="TextB" Grid.Column="2" Style="{StaticResource MonoValue}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- Hex 输入与开机默认色 -->
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="EditSwatchPreview" Width="28" Height="28" CornerRadius="6"
+                                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,8,0"/>
+                            <TextBox x:Name="HexInputBox" Grid.Column="1" FontFamily="{StaticResource MonoFont}"
+                                     VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                            <Button Grid.Column="2" Content="应用 Hex" Style="{StaticResource SecondaryButton}"
+                                    Padding="12,6" Click="ApplyHex_Click"/>
+                            <Button Grid.Column="4" Content="设为开机默认色" Style="{StaticResource PrimaryButton}"
+                                    Padding="12,6" Click="SaveBootDefault_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

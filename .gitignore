@@ -1,0 +1,40 @@
+# 构建产物与 IDE 缓存
+.vs/
+.vscode/
+bin/
+obj/
+target/
+node_modules/
+dist/
+out/
+publish/
+*.user
+*.suo
+*.cache
+*_wpftmp.csproj
+
+# 本地参考、个人环境上下文与探针报告
+reference/
+PROJECT_CONTEXT.md
+probe_report*.json
+
+# 运行时日志、配置、备份与媒体截图
+*.log
+*.bak
+*.bak*
+*.tmp
+*.dmp
+config.json
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+
+# 密钥与凭据防护
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+*.pem

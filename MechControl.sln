@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8322ABDD-E30E-4993-9BDE-5BC735EA7E53}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MechControl.Core", "src\MechControl.Core\MechControl.Core.csproj", "{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MechControl.Hardware", "src\MechControl.Hardware\MechControl.Hardware.csproj", "{03B02341-0DBB-40B4-8144-AE8F16C7A8A7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MechControl.Probe", "src\MechControl.Probe\MechControl.Probe.csproj", "{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MechControl.App", "src\MechControl.App\MechControl.App.csproj", "{D646B6BA-D086-4009-B223-5FE38A31E6CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MechControl.Tests", "src\MechControl.Tests\MechControl.Tests.csproj", "{98A129F3-460C-430F-B491-BB520FB89CA5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{03B02341-0DBB-40B4-8144-AE8F16C7A8A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{03B02341-0DBB-40B4-8144-AE8F16C7A8A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{03B02341-0DBB-40B4-8144-AE8F16C7A8A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{03B02341-0DBB-40B4-8144-AE8F16C7A8A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D646B6BA-D086-4009-B223-5FE38A31E6CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D646B6BA-D086-4009-B223-5FE38A31E6CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D646B6BA-D086-4009-B223-5FE38A31E6CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D646B6BA-D086-4009-B223-5FE38A31E6CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98A129F3-460C-430F-B491-BB520FB89CA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98A129F3-460C-430F-B491-BB520FB89CA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98A129F3-460C-430F-B491-BB520FB89CA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98A129F3-460C-430F-B491-BB520FB89CA5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2B559BFD-ECA4-4756-BEF7-28B0C6CA62F2} = {8322ABDD-E30E-4993-9BDE-5BC735EA7E53}
+		{03B02341-0DBB-40B4-8144-AE8F16C7A8A7} = {8322ABDD-E30E-4993-9BDE-5BC735EA7E53}
+		{1E1D65BF-B09B-4DCE-BC0B-ACFFC7B279F6} = {8322ABDD-E30E-4993-9BDE-5BC735EA7E53}
+		{D646B6BA-D086-4009-B223-5FE38A31E6CC} = {8322ABDD-E30E-4993-9BDE-5BC735EA7E53}
+		{98A129F3-460C-430F-B491-BB520FB89CA5} = {8322ABDD-E30E-4993-9BDE-5BC735EA7E53}
+	EndGlobalSection
+EndGlobal

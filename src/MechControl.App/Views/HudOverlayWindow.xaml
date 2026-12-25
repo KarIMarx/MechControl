@@ -1,0 +1,122 @@
+<Window x:Class="MechControl.App.Views.HudOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MechControl HUD"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        FontFamily="{StaticResource MonoFont}"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="HudBoolVis"/>
+        <DropShadowEffect x:Key="HudTextShadow"
+                          Color="#000000"
+                          BlurRadius="2.5"
+                          ShadowDepth="1"
+                          Direction="315"
+                          Opacity="1.0"/>
+        <Style x:Key="HudLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Effect" Value="{StaticResource HudTextShadow}"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        </Style>
+        <Style x:Key="HudValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="Effect" Value="{StaticResource HudTextShadow}"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder"
+            Padding="10,7"
+            CornerRadius="8"
+            BorderThickness="1"
+            BorderBrush="Transparent"
+            Background="Transparent">
+        <StackPanel x:Name="ContentHost">
+            <!-- 解锁拖拽模式提示条 -->
+            <Border x:Name="DragHintBar"
+                    Visibility="Collapsed"
+                    Background="#990F172A"
+                    BorderBrush="#38BDF8"
+                    BorderThickness="0,0,0,1"
+                    CornerRadius="4,4,0,0"
+                    Padding="6,2"
+                    Margin="0,0,0,4">
+                <TextBlock Text="⠿ 按住拖动 · 完成后重新锁定穿透"
+                           FontFamily="{StaticResource UiFont}"
+                           FontSize="10"
+                           Foreground="#7DD3FC"
+                           HorizontalAlignment="Center"/>
+            </Border>
+
+            <!-- 经典竖排布局（类微星小飞机） -->
+            <StackPanel x:Name="VerticalPanel">
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowGpu, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="GPU" Style="{StaticResource HudLabel}" Foreground="#FB923C"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudGpuLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowGpuVram, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="MEM" Style="{StaticResource HudLabel}" Foreground="#F59E0B"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudVramLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowCpu, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="CPU" Style="{StaticResource HudLabel}" Foreground="#38BDF8"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudCpuLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowRam, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="RAM" Style="{StaticResource HudLabel}" Foreground="#A78BFA"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudRamLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowFans, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="FAN" Style="{StaticResource HudLabel}" Foreground="#34D399"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudFanLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,1"
+                            Visibility="{Binding HudConfig.ShowNetwork, Converter={StaticResource HudBoolVis}}">
+                    <TextBlock Text="NET" Style="{StaticResource HudLabel}" Foreground="#22D3EE"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                    <TextBlock Text="{Binding HudNetLine}" Style="{StaticResource HudValue}"
+                               FontSize="{Binding HudConfig.FontSize}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 紧凑横排布局（顶部单行条） -->
+            <TextBlock x:Name="HorizontalText"
+                       Visibility="Collapsed"
+                       Text="{Binding HudHorizontalLine}"
+                       Style="{StaticResource HudValue}"
+                       FontSize="{Binding HudConfig.FontSize}"/>
+        </StackPanel>
+    </Border>
+</Window>
